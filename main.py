@@ -12,6 +12,22 @@ exp = xpy.design.Experiment(
 
 xpy.control.initialize(exp)
 
-xpy.stimuli.FixCross()
+fixation = xpy.stimuli.FixCross()
 
+
+instructions = xpy.stimuli.TextScreen(
+    heading="Working memory experiment",
+    text="Press SPACE to start.",
+)
+
+
+
+for stimulus in (instructions, fixation):
+    stimulus.preload()
+
+xpy.control.start(skip_ready_screen=True)
+instructions.present()
+exp.keyboard.wait(keys=[xpy.misc.constants.K_SPACE])
+fixation.present()
+exp.clock.wait(1000)
 xpy.control.end()
