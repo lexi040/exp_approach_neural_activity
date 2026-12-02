@@ -1,3 +1,5 @@
+import math
+
 EXPERIMENT_NAME = "Vogel & Machizawa (2004) Experiment 1"
 
 BACKGROUND = (128, 128, 128) #grey
@@ -9,7 +11,7 @@ MEMORY_MS = 100
 RETENTION_INTERVAL_MS = 900
 TEST_ARRAY_MS = 2000 #or less, until the response
 
-#stimulus size and region size
+#stimulus size and region size, give in DEG so it matches the original paper
 SET_SIZE = 4 #number of squares on each side
 REGION_WIDTH_DEG = 4
 REGION_HEIGHT_DEG = 7.3
@@ -29,3 +31,6 @@ COLOURS = {
     "white":  (255, 255, 255),
 }
 MAX_PER_COLOUR = 2 #the same colour can appear at most twice in an array
+
+VIEWING_DISTANCE_CM = 57
+MONITOR_SIZE_CM = (29.0, 18.8) 
