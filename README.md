@@ -2,7 +2,7 @@
 
 Group project for Experimental Approach 2026/27
 
-Group: Ena Zorič, Bipin GC, add name, add name
+Group: Ena Zorič, Bipin GC, Alexandra Bolea, add name
 
 Paper: Vogel, E. K. & Machizawa, M. G. (2004). Neural activity predicts
 individual differences in visual working memory capacity. *Nature*, 428, 748–751.
