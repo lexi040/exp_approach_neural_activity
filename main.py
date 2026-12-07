@@ -34,4 +34,14 @@ instructions.present()
 exp.keyboard.wait(keys=[xpy.misc.constants.K_SPACE])
 fixation.present()
 exp.clock.wait(1000)
+
+left_array = utils.make_array(config.SET_SIZE, "left")
+right_array = utils.make_array(config.SET_SIZE, "right")
+
+memory_canvas = utils.build_canvas([left_array, right_array], fixation, exp.screen.size)
+memory_canvas.preload()
+memory_canvas.present()
+exp.clock.wait(3000)
+
+
 xpy.control.end()
