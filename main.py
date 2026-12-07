@@ -24,7 +24,7 @@ instructions = xpy.stimuli.TextScreen(
 
 practice_done = xpy.stimuli.TextScreen("Practice is over", "Press SPACE to start the experiment.")
 break_screen = xpy.stimuli.TextScreen("Break time!", "Short break OR press SPACE to continue the experiment")
-end_screen = xpy.stimuli.TextScreen("Experiment is over!")
+end_screen = xpy.stimuli.TextScreen("Experiment is over!", "Thank you!")
 
 for stimulus in (instructions, fixation, practice_done, break_screen, end_screen):
     stimulus.preload()

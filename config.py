@@ -34,3 +34,5 @@ MAX_PER_COLOUR = 2 #the same colour can appear at most twice in an array
 
 VIEWING_DISTANCE_CM = 57
 MONITOR_SIZE_CM = (29.0, 18.8) 
+#we can discuss here if we want to have it like this or experyment also has an option
+MONITOR_RESOLUTION_PX = (1470, 956)

@@ -15,6 +15,16 @@ def convert_deg_to_pixels(deg):
 
     return int(round(deg * deg_to_cm *cm_to_pixels))
 
+# def convert_deg_to_pixels(deg):
+#     """Convert a visual angle in degrees to pixels on the current screen.
+
+#     Uses Expyriment's conversion, which reads the screen size in pixels itself.
+#     Only works after xpy.control.initialize().
+#     """
+#     px, _ = xpy.misc.geometry.visual_angle_to_position(
+#         (deg, deg), config.VIEWING_DISTANCE_CM, config.MONITOR_SIZE_CM)
+#     return int(round(px))
+
 def sample_colors(n):
     #take n colors each used max MAX_PER_COLOR times
     pool = list(config.COLOURS) * config.MAX_PER_COLOUR
@@ -24,7 +34,7 @@ def sample_positions(n, side):
     """girl how"""
 
 def make_array(n, side):
-    return {"pos": sample_positions(n, side), "col": sample_colors}
+    return {"pos": sample_positions(n, side), "col": sample_colors(n)}
 
 def make_array_1SQ_changed(array):
     """
@@ -46,7 +56,7 @@ def build_canvas(arrays, fixation, screen_size):
     """
     fixes the fixation cross and one or more arrays on a single canvas and renders them simultaneously
     """
-    canvas = xpy.stimulti.Canvas(size = screen_size, colour = config.BACKGROUND)
+    canvas = xpy.stimuli.Canvas(size = screen_size, colour = config.BACKGROUND)
     fixation.plot(canvas)
     side_px = convert_deg_to_pixels(config.SQUARE_SIZE_DEG)
     for arr in arrays:
