@@ -31,7 +31,31 @@ def sample_colors(n):
     return random.sample(pool, n)
 
 def sample_positions(n, side):
-    """girl how"""
+    """Return n random square centres (x, y) in degrees inside one region.
+    The whole square stays inside the 4 x 7.3 deg region, and square centres
+    on the same side are at least MIN_DISTANCE_DEG apart (Methods)"""
+
+    #-3 if left and 3 if right, Expyriment puts (0, 0) at the screen centre
+    centre_x = -config.REGION_OFFSET_DEG if side == "left" else config.REGION_OFFSET_DEG
+    #to define the possible region of the squares
+    # Furthest a square's centre may be from the region centre so the whole
+    # square stays inside the region: half the region minus half a square
+    max_x = (config.REGION_WIDTH_DEG - config.SQUARE_SIZE_DEG) / 2
+    max_y = (config.REGION_HEIGHT_DEG - config.SQUARE_SIZE_DEG) / 2
+
+    for attempt in range(1000):
+        positions = []
+        for draw in range(200):
+            x = centre_x + random.uniform(-max_x, max_x)
+            y = random.uniform(-max_y, max_y)
+            if all(math.hypot(x - old_x, y - old_y) >= config.MIN_DISTANCE_DEG
+                   for old_x, old_y in positions):
+                positions.append((x, y))
+            if len(positions) == n:
+                return positions
+    raise RuntimeError("Could not place the squares")
+
+
 
 def make_array(n, side):
     return {"pos": sample_positions(n, side), "col": sample_colors(n)}
