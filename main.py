@@ -1,6 +1,7 @@
 #imports
 import expyriment as xpy
 import config
+import utils
 
 xpy.control.set_develop_mode() 
 
@@ -21,8 +22,11 @@ instructions = xpy.stimuli.TextScreen(
 )
 
 
+practice_done = xpy.stimuli.TextScreen("Practice is over", "Press SPACE to start the experiment.")
+break_screen = xpy.stimuli.TextScreen("Break time!", "Short break OR press SPACE to continue the experiment")
+end_screen = xpy.stimuli.TextScreen("Experiment is over!")
 
-for stimulus in (instructions, fixation):
+for stimulus in (instructions, fixation, practice_done, break_screen, end_screen):
     stimulus.preload()
 
 xpy.control.start(skip_ready_screen=True)
