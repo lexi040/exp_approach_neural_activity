@@ -74,7 +74,7 @@ def make_array_1SQ_changed(array):
                if c !=new["col"][i] and new["col"].count(c) < config.MAX_PER_COLOUR]
     #randomly pick the new color
     new["col"][i] = random.choice(options)
-    return new
+    return new, i
 
 def build_canvas(arrays, fixation, screen_size):
     """

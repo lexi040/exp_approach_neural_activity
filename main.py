@@ -32,16 +32,37 @@ for stimulus in (instructions, fixation, practice_done, break_screen, end_screen
 xpy.control.start(skip_ready_screen=True)
 instructions.present()
 exp.keyboard.wait(keys=[xpy.misc.constants.K_SPACE])
-fixation.present()
-exp.clock.wait(1000)
+
+
+cued_side = "left"
+trial_type = "different"
 
 left_array = utils.make_array(config.SET_SIZE, "left")
 right_array = utils.make_array(config.SET_SIZE, "right")
 
-memory_canvas = utils.build_canvas([left_array, right_array], fixation, exp.screen.size)
-memory_canvas.preload()
-memory_canvas.present()
-exp.clock.wait(3000)
+memory_arrays = {"left": left_array, "right": right_array}
 
+test_arrays = dict(memory_arrays)
+changed_index = None
+
+if trial_type == "different":
+    test_arrays[cued_side], changed_index = utils.make_array_1SQ_changed(memory_arrays[cued_side])
+
+test_canvas = utils.build_canvas([test_arrays["left"], test_arrays["right"]], fixation, exp.screen.size)
+test_canvas.preload()
+
+
+memory_canvas = utils.build_canvas([left_array, right_array], fixation, exp.screen.size)
+
+
+memory_canvas.present()
+exp.clock.wait(8000)
+fixation.present()
+exp.clock.wait(1000)
+test_canvas.present()
+exp.clock.wait(8000)
+
+
+print(cued_side, trial_type, "changed square:", changed_index)
 
 xpy.control.end()
