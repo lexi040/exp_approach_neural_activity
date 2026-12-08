@@ -2,6 +2,7 @@
 import expyriment as xpy
 import config
 import utils
+import random
 
 xpy.control.set_develop_mode() 
 
@@ -14,6 +15,8 @@ exp = xpy.design.Experiment(
 xpy.control.initialize(exp)
 
 fixation = xpy.stimuli.FixCross()
+arrow = xpy.stimuli.TextLine(text="←", text_size=50)
+soa = random.randint(config.SOA_MIN_MS, config.SOA_MAX_MS)
 
 
 instructions = xpy.stimuli.TextScreen(
@@ -37,6 +40,9 @@ exp.keyboard.wait(keys=[xpy.misc.constants.K_SPACE])
 cued_side = "left"
 trial_type = "different"
 
+cue_canvas = utils.build_cue(cued_side, fixation, exp.screen.size)
+cue_canvas.preload()
+
 left_array = utils.make_array(config.SET_SIZE, "left")
 right_array = utils.make_array(config.SET_SIZE, "right")
 
@@ -54,15 +60,33 @@ test_canvas.preload()
 
 memory_canvas = utils.build_canvas([left_array, right_array], fixation, exp.screen.size)
 
-
-memory_canvas.present()
-exp.clock.wait(8000)
+# Initial fixation
 fixation.present()
-exp.clock.wait(1000)
+exp.clock.wait(config.FIX_BETWEEN_TRIALS_MS)
+
+# Arrow cue
+cue_canvas.present()
+exp.clock.wait(config.CUE_ARROW_MS)
+
+# Remaining SOA
+fixation.present()
+exp.clock.wait(soa - config.CUE_ARROW_MS)
+
+#memmory array
+memory_canvas.present()
+exp.clock.wait(config.MEMORY_MS)
+
+#retention interval
+fixation.present()
+exp.clock.wait(config.RETENTION_INTERVAL_MS)
+
 test_canvas.present()
-exp.clock.wait(8000)
+exp.clock.wait(config.TEST_ARRAY_MS)
 
 
 print(cued_side, trial_type, "changed square:", changed_index)
+print("Original colour:", memory_arrays[cued_side]["col"][changed_index])
+print("New colour:", test_arrays[cued_side]["col"][changed_index])
+print("Position:", memory_arrays[cued_side]["pos"][changed_index])
 
 xpy.control.end()

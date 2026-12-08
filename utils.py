@@ -89,3 +89,20 @@ def build_canvas(arrays, fixation, screen_size):
 
     return canvas
 
+def build_cue(side, fixation, screen_size):
+    """Creats the canvas with the fixation cross and arrow cue, depedning if the condiition is left or right"""
+    arrow = xpy.stimuli.TextLine(
+        text="←" if side == "left" else "→",
+        text_size=40,
+        position=(0, convert_deg_to_pixels(config.ARROW_OFFSET_DEG))
+    )
+
+    canvas = xpy.stimuli.Canvas(
+        size=screen_size,
+        colour=config.BACKGROUND
+    )
+
+    fixation.plot(canvas)
+    arrow.plot(canvas)
+
+    return canvas

@@ -6,7 +6,7 @@ BACKGROUND = (128, 128, 128) #grey
 FOREGROUND = (0, 0, 0) #black
 
 #timings
-CUE_MS = 200
+CUE_ARROW_MS = 200
 MEMORY_MS = 100
 RETENTION_INTERVAL_MS = 900
 TEST_ARRAY_MS = 2000 #or less, until the response
@@ -36,3 +36,12 @@ VIEWING_DISTANCE_CM = 57
 MONITOR_SIZE_CM = (29.0, 18.8) 
 #we can discuss here if we want to have it like this or experyment also has an option
 MONITOR_RESOLUTION_PX = (1470, 956)
+
+#trial vallues
+SOA_MIN_MS = 300          #arrow onset to memory array onset (cue)
+SOA_MAX_MS = 400
+FIX_BETWEEN_TRIALS_MS = 1000 #we can modify this one on how we think it's the best
+ARROW_OFFSET_DEG = 0.6 #how far above the cross is the arrow, we can also modify it
+#for the keys I wasn't sure which one is the best, but f and j usually have a bump on the keyboard which makes it easier to place fingers
+SAME_KEY_NAME = "f"
+DIFFERENT_KEY_NAME = "j"
