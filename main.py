@@ -51,10 +51,25 @@ memory_arrays = {"left": left_array, "right": right_array}
 test_arrays = dict(memory_arrays)
 changed_index = None
 
+
+
 if trial_type == "different":
     test_arrays[cued_side], changed_index = utils.make_array_1SQ_changed(memory_arrays[cued_side])
 
-test_canvas = utils.build_canvas([test_arrays["left"], test_arrays["right"]], fixation, exp.screen.size)
+test_canvas = utils.build_canvas(
+    [test_arrays["left"], test_arrays["right"]],
+    fixation, exp.screen.size
+)
+
+# Response reminder
+response_hint = xpy.stimuli.TextLine(
+    text="[F] Same     [J] Different",
+    text_size=20,
+    position=(0, -exp.screen.size[1] // 2 + 40)
+)
+
+response_hint.plot(test_canvas)
+
 test_canvas.preload()
 
 
@@ -81,7 +96,9 @@ fixation.present()
 exp.clock.wait(config.RETENTION_INTERVAL_MS)
 
 test_canvas.present()
-exp.clock.wait(config.TEST_ARRAY_MS)
+response, rt = exp.keyboard.wait(
+    keys=[xpy.misc.constants.K_f, xpy.misc.constants.K_j]
+)
 
 
 print(cued_side, trial_type, "changed square:", changed_index)
