@@ -106,3 +106,52 @@ def build_cue(side, fixation, screen_size):
     arrow.plot(canvas)
 
     return canvas
+
+def run_trial(exp, fixation, responses, cued_side, trial_type):
+    """Run one trial and return the response ('same'/'different') and RT in ms."""
+    # Build everything before the timed part
+    soa = random.randint(config.SOA_MIN_MS, config.SOA_MAX_MS)
+
+    cue_canvas = build_cue(cued_side, fixation, exp.screen.size)
+    cue_canvas.preload()
+
+    memory_arrays = {"left": make_array(config.SET_SIZE, "left"),
+                     "right": make_array(config.SET_SIZE, "right")}
+    test_arrays = dict(memory_arrays)
+    changed_index = None
+    if trial_type == "different":
+        test_arrays[cued_side], changed_index = make_array_1SQ_changed(memory_arrays[cued_side])
+
+    memory_canvas = build_canvas([memory_arrays["left"], memory_arrays["right"]], fixation, exp.screen.size)
+    memory_canvas.preload()
+    test_canvas = build_canvas([test_arrays["left"], test_arrays["right"]], fixation, exp.screen.size)
+        # Response reminder on the test screen
+    response_hint = xpy.stimuli.TextLine(
+        text=f"[{config.SAME_KEY_NAME.upper()}] Same     [{config.DIFFERENT_KEY_NAME.upper()}] Different",
+        text_size=20,
+        position=(0, -exp.screen.size[1] // 2 + 40)
+    )
+    response_hint.plot(test_canvas)
+    test_canvas.preload()
+
+    # Timed sequence (Fig. 1a)
+    fixation.present()
+    exp.clock.wait(config.FIX_BETWEEN_TRIALS_MS)
+
+    cue_canvas.present()
+    exp.clock.wait(config.CUE_ARROW_MS)
+
+    fixation.present()
+    exp.clock.wait(soa - config.CUE_ARROW_MS)
+
+    memory_canvas.present()
+    exp.clock.wait(config.MEMORY_MS)
+
+    fixation.present()
+    exp.clock.wait(config.RETENTION_INTERVAL_MS)
+
+    # Test array stays until F or J is pressed
+    test_canvas.present()
+    key, rt = exp.keyboard.wait(keys=list(responses))
+
+    return responses[key], rt
