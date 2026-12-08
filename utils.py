@@ -154,4 +154,4 @@ def run_trial(exp, fixation, responses, cued_side, trial_type):
     test_canvas.present()
     key, rt = exp.keyboard.wait(keys=list(responses))
 
-    return responses[key], rt
+    return responses[key], rt #add return data
