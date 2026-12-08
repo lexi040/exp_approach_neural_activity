@@ -41,7 +41,14 @@ MONITOR_RESOLUTION_PX = (1470, 956)
 SOA_MIN_MS = 300          #arrow onset to memory array onset (cue)
 SOA_MAX_MS = 400
 FIX_BETWEEN_TRIALS_MS = 1000 #we can modify this one on how we think it's the best
-ARROW_OFFSET_DEG = 0.6 #how far above the cross is the arrow, we can also modify it
+ARROW_OFFSET_DEG = 1 #how far above the cross is the arrow, we can also modify it
 #for the keys I wasn't sure which one is the best, but f and j usually have a bump on the keyboard which makes it easier to place fingers
 SAME_KEY_NAME = "f"
 DIFFERENT_KEY_NAME = "j"
+
+
+SIDES = ["left", "right"]
+TRIAL_TYPES = ["same", "different"]
+TRIALS_PER_CONDITION = 2   # 2 x 4 conditions = 8 trials while testing; raise later
+
+HINT_OFFSET_DEG = 4.5   # response reminder below the cross, just under the square regions (our choice)

@@ -11,7 +11,7 @@ exp = xpy.design.Experiment(
     background_colour = config.BACKGROUND,
     foreground_colour = config.FOREGROUND
 )
-
+xpy.control.defaults.window_size = (1400, 900)   # develop mode only
 xpy.control.initialize(exp)
 
 fixation = xpy.stimuli.FixCross()
@@ -40,7 +40,17 @@ xpy.control.start(skip_ready_screen=True)
 instructions.present()
 exp.keyboard.wait(keys=[xpy.misc.constants.K_SPACE])
 
-response, rt = utils.run_trial(exp, fixation, RESPONSES, "left", "different")
+# Every combination of side and trial type, TRIALS_PER_CONDITION times each
+trials = []
+for cued_side in config.SIDES:
+    for trial_type in config.TRIAL_TYPES:
+        for repetition in range(config.TRIALS_PER_CONDITION):
+            trials.append((cued_side, trial_type))
+random.shuffle(trials)
+
+for trial_number, (cued_side, trial_type) in enumerate(trials, start=1):
+    response, rt = utils.run_trial(exp, fixation, RESPONSES, cued_side, trial_type)
+    print(trial_number, cued_side, trial_type, response, rt)
 print(response, rt)
 
 

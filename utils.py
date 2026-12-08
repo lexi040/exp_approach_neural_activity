@@ -93,7 +93,7 @@ def build_cue(side, fixation, screen_size):
     """Creats the canvas with the fixation cross and arrow cue, depedning if the condiition is left or right"""
     arrow = xpy.stimuli.TextLine(
         text="←" if side == "left" else "→",
-        text_size=40,
+        text_size=80,
         position=(0, convert_deg_to_pixels(config.ARROW_OFFSET_DEG))
     )
 
@@ -129,7 +129,7 @@ def run_trial(exp, fixation, responses, cued_side, trial_type):
     response_hint = xpy.stimuli.TextLine(
         text=f"[{config.SAME_KEY_NAME.upper()}] Same     [{config.DIFFERENT_KEY_NAME.upper()}] Different",
         text_size=20,
-        position=(0, -exp.screen.size[1] // 2 + 40)
+        position=(0, -convert_deg_to_pixels(config.HINT_OFFSET_DEG))
     )
     response_hint.plot(test_canvas)
     test_canvas.preload()
