@@ -9,5 +9,3 @@ individual differences in visual working memory capacity. *Nature*, 428, 748–7
 
 We implement the behavioural change-detection task from Experiment 1
 in Python (Expyriment)
-
-bla bla, we will add something else here later
