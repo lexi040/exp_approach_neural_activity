@@ -37,7 +37,7 @@ instructions = xpy.stimuli.TextScreen(
 
 
 practice_done = xpy.stimuli.TextScreen("Practice is over", "Press SPACE to start the experiment.")
-break_screen = xpy.stimuli.TextScreen("Break time!", "Short break OR press SPACE to continue the experiment")
+break_screen = xpy.stimuli.TextScreen("Break time!", "Take a short break. Press SPACE when you are ready to continue.")
 end_screen = xpy.stimuli.TextScreen("Experiment is over!", "Thank you!")
 
 for stimulus in (instructions, fixation, practice_done, break_screen, end_screen):
@@ -47,7 +47,7 @@ for stimulus in (instructions, fixation, practice_done, break_screen, end_screen
 # Expyriment adds subject_id at the front by itself.
 # Must be declared before xpy.control.start(), because exp.data only exists after start().
 # block = "practice" or "main", so practice trials can be left out of the analysis
-exp.add_data_variable_names(["block", "trial", "cued_side", "trial_type", "response", "correct", "rt"])
+exp.add_data_variable_names(["block", "experiment", "trial", "set_size", "cued_side", "trial_type", "response", "correct", "rt"])
 
 RESPONSES = {
     getattr(xpy.misc.constants, "K_" + config.SAME_KEY_NAME): "same",
@@ -55,13 +55,13 @@ RESPONSES = {
 }
 
 
-def run_and_save(block, trial_number, cued_side, trial_type):
+def run_and_save(block, experiment, trial_number, set_size, cued_side, trial_type):
     """Run one trial and save its row to the data file."""
-    response, rt = utils.run_trial(exp, fixation, RESPONSES, cued_side, trial_type)
+    response, rt = utils.run_trial(exp, fixation, RESPONSES, set_size, cued_side, trial_type)
     # 1 if the answer matches the trial type, 0 if wrong or no answer ("none")
     correct = int(response == trial_type)
     # save one row per trial to data/<file>.xpd
-    exp.data.add([block, trial_number, cued_side, trial_type, response, correct, rt])
+    exp.data.add([block, experiment, trial_number, set_size, cued_side, trial_type, response, correct, rt])
 
 
 xpy.control.start(skip_ready_screen=True)
@@ -70,27 +70,39 @@ exp.keyboard.wait(keys=[xpy.misc.constants.K_SPACE])
 
 # ---- Practice: random side and trial type each time ----
 for trial_number in range(1, config.PRACTICE_TRIALS + 1):
-    run_and_save("practice", trial_number,
+    run_and_save("practice", 0, trial_number, config.PRACTICE_SET_SIZE,
                  random.choice(config.SIDES), random.choice(config.TRIAL_TYPES))
 
 practice_done.present()
 exp.keyboard.wait(keys=[xpy.misc.constants.K_SPACE])
 
-# ---- Main trials ----
-# Every combination of side and trial type, TRIALS_PER_CONDITION times each
-trials = []
-for cued_side in config.SIDES:
-    for trial_type in config.TRIAL_TYPES:
-        for repetition in range(config.TRIALS_PER_CONDITION):
-            trials.append((cued_side, trial_type))
-random.shuffle(trials)
+# ---- Main trials: Experiment 1, then 2, then 3 ----
+n_experiments = len(config.EXPERIMENTS)
+for part, (experiment, set_sizes) in enumerate(config.EXPERIMENTS.items(), start=1):
 
-for trial_number, (cued_side, trial_type) in enumerate(trials, start=1):
-    run_and_save("main", trial_number, cued_side, trial_type)
+    # Every combination of set size, side and trial type, TRIALS_PER_CONDITION times each
+    trials = []
+    for set_size in set_sizes:
+        for cued_side in config.SIDES:
+            for trial_type in config.TRIAL_TYPES:
+                for repetition in range(config.TRIALS_PER_CONDITION):
+                    trials.append((set_size, cued_side, trial_type))
+    random.shuffle(trials)   # random order within this experiment
 
-    # break every BREAK_EVERY trials, but not after the last one
-    if trial_number % config.BREAK_EVERY == 0 and trial_number < len(trials):
-        break_screen.present()
+    for trial_number, (set_size, cued_side, trial_type) in enumerate(trials, start=1):
+        run_and_save("main", experiment, trial_number, set_size, cued_side, trial_type)
+
+        # break every BREAK_EVERY trials, but not after the last one of this part
+        if trial_number % config.BREAK_EVERY == 0 and trial_number < len(trials):
+            break_screen.present()
+            exp.keyboard.wait(keys=[xpy.misc.constants.K_SPACE])
+
+    # between parts: neutral progress screen (no "harder"/"easier" hints)
+    if part < n_experiments:
+        part_done = xpy.stimuli.TextScreen(
+            f"Part {part} of {n_experiments} done",
+            "Take a short break. Press SPACE when you are ready to continue.")
+        part_done.present()
         exp.keyboard.wait(keys=[xpy.misc.constants.K_SPACE])
 
 end_screen.present()

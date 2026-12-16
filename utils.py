@@ -107,16 +107,16 @@ def build_cue(side, fixation, screen_size):
 
     return canvas
 
-def run_trial(exp, fixation, responses, cued_side, trial_type):
+def run_trial(exp, fixation, responses, set_size, cued_side, trial_type):   
     """Run one trial and return the response ('same'/'different') and RT in ms."""
     # Build everything before the timed part
     soa = random.randint(config.SOA_MIN_MS, config.SOA_MAX_MS)
 
     cue_canvas = build_cue(cued_side, fixation, exp.screen.size)
     cue_canvas.preload()
-
-    memory_arrays = {"left": make_array(config.SET_SIZE, "left"),
-                     "right": make_array(config.SET_SIZE, "right")}
+        # set_size squares on EACH side (both sides always have the same number)
+    memory_arrays = {"left": make_array(set_size, "left"),
+                     "right": make_array(set_size, "right")}
     test_arrays = dict(memory_arrays)
     changed_index = None
     if trial_type == "different":
@@ -152,6 +152,9 @@ def run_trial(exp, fixation, responses, cued_side, trial_type):
 
     t = fixation.present()
     exp.clock.wait(config.RETENTION_INTERVAL_MS - t)
+
+    # Forget keys pressed before the test screen, so only presses made after it appears count
+    exp.keyboard.clear()
 
     # Test array stays until F or J is pressed, but at most TEST_ARRAY_MS (2000 ms, as in the paper)
     test_canvas.present()
