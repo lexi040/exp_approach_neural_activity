@@ -58,7 +58,7 @@ TRIAL_TYPES = ["same", "different"]
 
 #one condition = set size x side x trial type, within each experiment
 #Exp 1: 1 x 2 x 2 = 4, Exp 2: 4 x 2 x 2 = 16, Exp 3: 3 x 2 x 2 = 12 conditions
-TRIALS_PER_CONDITION = 1   # 4 + 16 + 12 = 32 trials while testing; raise later
+TRIALS_PER_CONDITION = 4   # 4 + 16 + 12 = 32 trials while testing; raise later
 
 HINT_OFFSET_DEG = 4.5   # response reminder below the cross, just under the square regions (our choice)
 

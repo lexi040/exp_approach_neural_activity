@@ -109,3 +109,4 @@ end_screen.present()
 exp.clock.wait(2000)   # show the thank-you screen for 2 s
 
 xpy.control.end()
+

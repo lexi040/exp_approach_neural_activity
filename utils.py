@@ -2,6 +2,7 @@ import expyriment as xpy
 import config
 import math
 import random
+import csv
 
 def convert_deg_to_pixels(deg):
     """
@@ -163,3 +164,4 @@ def run_trial(exp, fixation, responses, set_size, cued_side, trial_type):
     if key is None:   # no key pressed within the time limit
         return "none", None
     return responses[key], rt
+
