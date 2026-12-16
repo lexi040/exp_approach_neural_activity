@@ -16,11 +16,23 @@ xpy.control.initialize(exp)
 
 fixation = xpy.stimuli.FixCross()
 
+same_key = config.SAME_KEY_NAME.upper()
+diff_key = config.DIFFERENT_KEY_NAME.upper()
 
-
+# Instructions explain the task and the keys
 instructions = xpy.stimuli.TextScreen(
     heading="Working memory experiment",
-    text="Press SPACE to start.",
+    text=(
+        "Keep your eyes on the cross in the middle.\n\n"
+        "An arrow shows which side to remember.\n"
+        "Then coloured squares flash on both sides.\n"
+        "Remember the colours of the squares on the side the arrow pointed to.\n\n"
+        "When the squares come back, press:\n"
+        f"{same_key} if they are the SAME\n"
+        f"{diff_key} if one square CHANGED colour\n\n"
+        "We start with a few practice trials.\n"
+        "Press SPACE to start."
+    ),
 )
 
 
@@ -31,15 +43,40 @@ end_screen = xpy.stimuli.TextScreen("Experiment is over!", "Thank you!")
 for stimulus in (instructions, fixation, practice_done, break_screen, end_screen):
     stimulus.preload()
 
+# Columns of the data file, one row per trial.
+# Expyriment adds subject_id at the front by itself.
+# Must be declared before xpy.control.start(), because exp.data only exists after start().
+# block = "practice" or "main", so practice trials can be left out of the analysis
+exp.add_data_variable_names(["block", "trial", "cued_side", "trial_type", "response", "correct", "rt"])
+
 RESPONSES = {
     getattr(xpy.misc.constants, "K_" + config.SAME_KEY_NAME): "same",
     getattr(xpy.misc.constants, "K_" + config.DIFFERENT_KEY_NAME): "different",
 }
 
+
+def run_and_save(block, trial_number, cued_side, trial_type):
+    """Run one trial and save its row to the data file."""
+    response, rt = utils.run_trial(exp, fixation, RESPONSES, cued_side, trial_type)
+    # 1 if the answer matches the trial type, 0 if wrong or no answer ("none")
+    correct = int(response == trial_type)
+    # save one row per trial to data/<file>.xpd
+    exp.data.add([block, trial_number, cued_side, trial_type, response, correct, rt])
+
+
 xpy.control.start(skip_ready_screen=True)
 instructions.present()
 exp.keyboard.wait(keys=[xpy.misc.constants.K_SPACE])
 
+# ---- Practice: random side and trial type each time ----
+for trial_number in range(1, config.PRACTICE_TRIALS + 1):
+    run_and_save("practice", trial_number,
+                 random.choice(config.SIDES), random.choice(config.TRIAL_TYPES))
+
+practice_done.present()
+exp.keyboard.wait(keys=[xpy.misc.constants.K_SPACE])
+
+# ---- Main trials ----
 # Every combination of side and trial type, TRIALS_PER_CONDITION times each
 trials = []
 for cued_side in config.SIDES:
@@ -49,10 +86,14 @@ for cued_side in config.SIDES:
 random.shuffle(trials)
 
 for trial_number, (cued_side, trial_type) in enumerate(trials, start=1):
-    response, rt = utils.run_trial(exp, fixation, RESPONSES, cued_side, trial_type)
-    print(trial_number, cued_side, trial_type, response, rt)
-print(response, rt)
+    run_and_save("main", trial_number, cued_side, trial_type)
 
+    # break every BREAK_EVERY trials, but not after the last one
+    if trial_number % config.BREAK_EVERY == 0 and trial_number < len(trials):
+        break_screen.present()
+        exp.keyboard.wait(keys=[xpy.misc.constants.K_SPACE])
 
+end_screen.present()
+exp.clock.wait(2000)   # show the thank-you screen for 2 s
 
 xpy.control.end()

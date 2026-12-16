@@ -52,3 +52,9 @@ TRIAL_TYPES = ["same", "different"]
 TRIALS_PER_CONDITION = 2   # 2 x 4 conditions = 8 trials while testing; raise later
 
 HINT_OFFSET_DEG = 4.5   # response reminder below the cross, just under the square regions (our choice)
+
+
+#practice trials before the real ones (saved with block = "practice", left out of the analysis)
+PRACTICE_TRIALS = 4
+#break screen every N trials; 4 while testing so we can see it, raise later (e.g. 50)
+BREAK_EVERY = 4

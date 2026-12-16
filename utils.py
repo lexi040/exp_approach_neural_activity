@@ -135,23 +135,28 @@ def run_trial(exp, fixation, responses, cued_side, trial_type):
     test_canvas.preload()
 
     # Timed sequence (Fig. 1a)
-    fixation.present()
-    exp.clock.wait(config.FIX_BETWEEN_TRIALS_MS)
+    # present() returns how many ms it took to draw the screen.
+    # We subtract that from each wait, so every screen stays up for its
+    # intended time in total instead of (drawing time + intended time).
+    t = fixation.present()
+    exp.clock.wait(config.FIX_BETWEEN_TRIALS_MS - t)
 
-    cue_canvas.present()
-    exp.clock.wait(config.CUE_ARROW_MS)
+    t = cue_canvas.present()
+    exp.clock.wait(config.CUE_ARROW_MS - t)
 
-    fixation.present()
-    exp.clock.wait(soa - config.CUE_ARROW_MS)
+    t = fixation.present()
+    exp.clock.wait(soa - config.CUE_ARROW_MS - t)   # arrow onset -> memory array onset = soa
 
-    memory_canvas.present()
-    exp.clock.wait(config.MEMORY_MS)
+    t = memory_canvas.present()
+    exp.clock.wait(config.MEMORY_MS - t)
 
-    fixation.present()
-    exp.clock.wait(config.RETENTION_INTERVAL_MS)
+    t = fixation.present()
+    exp.clock.wait(config.RETENTION_INTERVAL_MS - t)
 
-    # Test array stays until F or J is pressed
+    # Test array stays until F or J is pressed, but at most TEST_ARRAY_MS (2000 ms, as in the paper)
     test_canvas.present()
-    key, rt = exp.keyboard.wait(keys=list(responses))
+    key, rt = exp.keyboard.wait(keys=list(responses), duration=config.TEST_ARRAY_MS)
 
-    return responses[key], rt #add return data
+    if key is None:   # no key pressed within the time limit
+        return "none", None
+    return responses[key], rt
